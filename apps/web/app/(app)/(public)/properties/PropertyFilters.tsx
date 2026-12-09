@@ -75,84 +75,98 @@ export function PropertyFilters({ current }: PropertyFiltersProps) {
       method="get"
       action="/properties"
       aria-label="Filter properties"
-      className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+      className="mb-8 flex flex-col gap-6"
     >
-      <TextField
-        name="location"
-        label="Location"
-        placeholder="Town or postcode"
-        defaultValue={current.location ?? ''}
-      />
-      <Select
-        name="saleType"
-        label="Buy or rent"
-        options={SALE_TYPE_OPTIONS}
-        defaultValue={current.saleType ?? ''}
-      />
-      <Select
-        name="listingType"
-        label="Property type"
-        options={LISTING_TYPE_OPTIONS}
-        defaultValue={current.listingType ?? ''}
-      />
-      <Select
-        name="bedroomsMin"
-        label="Bedrooms"
-        options={minCountOptions('beds')}
-        defaultValue={countValue(current.bedroomsMin)}
-      />
-      <Select
-        name="bathroomsMin"
-        label="Bathrooms"
-        options={minCountOptions('baths')}
-        defaultValue={countValue(current.bathroomsMin)}
-      />
-      <NumberField
-        name="priceMin"
-        label="Min price (£)"
-        min={0}
-        step={1000}
-        defaultValue={current.priceMin}
-      />
-      <NumberField
-        name="priceMax"
-        label="Max price (£)"
-        min={0}
-        step={1000}
-        defaultValue={current.priceMax}
-      />
-      <Select
-        name="radius"
-        label="Distance"
-        options={RADIUS_OPTIONS}
-        defaultValue={current.radius != null ? String(current.radius) : ''}
-      />
-      <Select name="unit" label="Unit" options={UNIT_OPTIONS} defaultValue={current.unit} />
-      <Select name="sort" label="Order by" options={SORT_OPTIONS} defaultValue={current.sort} />
-
-      {/* §C.10 advanced filters — added-to-site window + New Homes Only toggle. */}
-      <Select
-        name="addedWithin"
-        label="Added to site"
-        options={ADDED_WITHIN_OPTIONS}
-        defaultValue={current.addedWithin ?? ''}
-      />
-      <div className="flex items-end">
-        <Checkbox
-          name="newHomesOnly"
-          label="New homes only"
-          defaultChecked={current.newHomesOnly ?? false}
+      {/* Primary filters — always visible. */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <TextField
+          name="location"
+          label="Location"
+          placeholder="Town or postcode"
+          defaultValue={current.location ?? ''}
         />
+        <Select
+          name="saleType"
+          label="Buy or rent"
+          options={SALE_TYPE_OPTIONS}
+          defaultValue={current.saleType ?? ''}
+        />
+        <Select
+          name="listingType"
+          label="Property type"
+          options={LISTING_TYPE_OPTIONS}
+          defaultValue={current.listingType ?? ''}
+        />
+        <Select
+          name="bedroomsMin"
+          label="Bedrooms"
+          options={minCountOptions('beds')}
+          defaultValue={countValue(current.bedroomsMin)}
+        />
+        <NumberField
+          name="priceMin"
+          label="Min price (£)"
+          min={0}
+          step={1000}
+          defaultValue={current.priceMin}
+        />
+        <NumberField
+          name="priceMax"
+          label="Max price (£)"
+          min={0}
+          step={1000}
+          defaultValue={current.priceMax}
+        />
+        <Select name="sort" label="Order by" options={SORT_OPTIONS} defaultValue={current.sort} />
       </div>
+
+      {/* Advanced filters (§C.10: bathrooms, radius, added-to-site window, New Homes).
+          A native <details> disclosure declutters the bar into an on-demand drawer —
+          "More filters" on mobile and desktop alike. It stays no-JS: a CLOSED <details>
+          still submits its controls, so the URL remains the single source of truth. */}
+      <details className="group border-divider border-t pt-4">
+        <summary className="t-body-md text-brand-primary inline-flex min-h-[var(--size-touch-target-min)] cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
+          <span>More filters</span>
+          <span aria-hidden="true">▾</span>
+        </summary>
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Select
+            name="bathroomsMin"
+            label="Bathrooms"
+            options={minCountOptions('baths')}
+            defaultValue={countValue(current.bathroomsMin)}
+          />
+          <Select
+            name="radius"
+            label="Distance"
+            options={RADIUS_OPTIONS}
+            defaultValue={current.radius != null ? String(current.radius) : ''}
+          />
+          <Select name="unit" label="Unit" options={UNIT_OPTIONS} defaultValue={current.unit} />
+          <Select
+            name="addedWithin"
+            label="Added to site"
+            options={ADDED_WITHIN_OPTIONS}
+            defaultValue={current.addedWithin ?? ''}
+          />
+          <div className="flex items-end">
+            <Checkbox
+              name="newHomesOnly"
+              label="New homes only"
+              defaultChecked={current.newHomesOnly ?? false}
+            />
+          </div>
+        </div>
+      </details>
 
       {/* Coordinates for radius search — populated by "Search near me" (browser geolocation). */}
       <input type="hidden" name="lat" defaultValue={current.lat ?? ''} />
       <input type="hidden" name="lng" defaultValue={current.lng ?? ''} />
 
-      {/* Action row spans the full grid width so the two distinct actions (geolocation
-          search vs apply-filters) are not starved into one cramped cell. Stacked and
-          full-width on mobile for easy tapping; a right-aligned auto-width row above sm. */}
-      <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center sm:justify-end lg:col-span-4">
+      {/* Action row: the two distinct actions (geolocation search vs apply-filters) are
+          stacked full-width on mobile for easy tapping; a right-aligned auto-width row
+          above sm. */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
         <NearMeButton className="w-full sm:w-auto" />
         <Button type="submit" className="w-full sm:w-auto">
           Apply filters

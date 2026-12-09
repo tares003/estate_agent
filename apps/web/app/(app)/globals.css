@@ -4,6 +4,14 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Tailwind Preflight is disabled (the @estate/tokens reset is canonical), which
+ * drops the base rule that collapses a closed <details> down to just its <summary>.
+ * Restore it so native disclosures actually collapse — the FAQ accordion and the
+ * catalogue's "More filters" drawer. Harmless where the browser already collapses. */
+details:not([open]) > :not(summary) {
+  display: none;
+}
+
 /* EPIC-T saved-property heart (FR-T-6 / design brief): the toggle pulses with a
  * small scale on press over the motion-duration-fast token; disabled under
  * reduced motion. Token-driven (G7) — no raw ms/easing literals. */

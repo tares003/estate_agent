@@ -40,10 +40,25 @@ describe('PropertyFilters', () => {
       expect(button.className).toContain('w-full');
       expect(button.className).toContain('sm:w-auto');
     }
-    // The pair share one row spanning the whole filter grid, right-aligned above sm.
+    // The pair share one row that goes horizontal and right-aligns above sm.
     const row = nearMe.closest('div');
+    expect(row?.className).toContain('sm:flex-row');
     expect(row?.className).toContain('sm:justify-end');
-    expect(row?.className).toContain('lg:col-span-4');
+  });
+
+  it('tucks the advanced filters into a "More filters" disclosure that still submits', () => {
+    render(<PropertyFilters current={empty} />);
+    // the advanced controls live inside a native <details> drawer…
+    const details = screen.getByText('More filters').closest('details');
+    expect(details).not.toBeNull();
+    for (const label of ['Bathrooms', 'Distance', 'Unit', 'Added to site']) {
+      expect(details).toContainElement(screen.getByLabelText(label));
+    }
+    expect(details).toContainElement(screen.getByLabelText(/New homes only/i));
+    // …while the primary controls stay OUT of the drawer, in the always-visible bar.
+    // (A closed <details> still submits, so tucking these away keeps the URL the
+    // single source of truth without JS — the filter surface stays server-driven.)
+    expect(details).not.toContainElement(screen.getByLabelText('Location'));
   });
 
   it('pre-fills each control from the current filters', () => {
